@@ -1,0 +1,52 @@
+<% if (it.frameworkConfig.framework === "astro") { %>
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "types": [<%~ it.tsTypes.map((t) => JSON.stringify(t)).join(", ") %>]
+  },
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist"]
+}
+<% } else { %>
+{
+  "compilerOptions": {
+    "target": "ES2022",
+<% if (it.frameworkConfig.framework === "bun-cli") { %>
+    "lib": ["ES2022"],
+<% } else { %>
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+<% } %>
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+<% if (it.frameworkConfig.framework === "next.js") { %>
+    "types": [<%~ it.tsTypes.map((t) => JSON.stringify(t)).join(", ") %>],
+    "jsx": "preserve",
+    "incremental": true,
+    "plugins": [{ "name": "next" }],
+    "paths": {
+      "@/*": ["./*"]
+    }
+<% } else if (it.frameworkConfig.framework === "bun-cli") { %>
+    "types": [<%~ it.tsTypes.map((t) => JSON.stringify(t)).join(", ") %>]
+<% } else { %>
+    "types": [<%~ it.tsTypes.map((t) => JSON.stringify(t)).join(", ") %>],
+    "jsx": "react-jsx"
+<% } %>
+  },
+<% if (it.frameworkConfig.framework === "next.js") { %>
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+<% } else if (it.frameworkConfig.framework === "bun-cli") { %>
+  "include": ["src/**/*.ts"],
+<% } else { %>
+  "include": ["src/**/*.ts", "src/**/*.tsx"],
+<% } %>
+  "exclude": ["node_modules"]
+}
+<% } %>

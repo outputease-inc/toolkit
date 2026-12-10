@@ -1,0 +1,5 @@
+# Cargo build output
+/target/
+
+# Capability schemas Tauri generates at build time
+/gen/schemas

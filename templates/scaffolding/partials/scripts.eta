@@ -1,0 +1,74 @@
+<% if (it.scope !== "workspace-app" && it.scope !== "workspace-package") { %>
+<% /* prepare, or postinstall on a yarn root, which runs no prepare: commitHookSetup in template-tokens.ts. */ %>
+"<%= it.hookScript %>": "simple-git-hooks",
+<% } %>
+<% if (it.agentsSource && it.scope === "standalone") { %>
+"agents:generate": "outputease agents generate",
+"agents:check": "outputease agents check",
+<% } %>
+<% if (it.frameworkConfig.framework === "next.js") { %>
+"dev": "next dev",
+"build": "next build",
+"start": "next start",
+"lint": "biome lint ./app",
+"format": "biome format --write ./app",
+"check": "biome check ./app",
+"typecheck": "next typegen && tsc --noEmit",
+"test": "<%= it.testScript %>"
+<% } else if (it.frameworkConfig.framework === "astro") { %>
+"dev": "astro dev",
+"build": "astro build",
+"preview": "astro preview",
+"lint": "biome lint ./src",
+"format": "biome format --write ./src",
+"check": "biome check ./src",
+"typecheck": "astro check",
+"test": "<%= it.testScript %>"
+<% } else if (it.frameworkConfig.framework === "capacitor") { %>
+"dev": "vite",
+"build": "vite build",
+"preview": "vite preview",
+"cap:add:android": "cap add android",
+"cap:add:ios": "cap add ios",
+"cap:sync": "cap sync",
+"cap:open:android": "cap open android",
+"cap:open:ios": "cap open ios",
+"lint": "biome lint ./src",
+"format": "biome format --write ./src",
+"check": "biome check ./src",
+"typecheck": "tsc --noEmit",
+"test": "<%= it.testScript %>"
+<% } else if (it.frameworkConfig.framework === "tauri") { %>
+"dev": "tauri dev",
+"build": "tauri build",
+"vite:dev": "vite",
+"vite:build": "vite build",
+"lint": "biome lint ./src",
+"format": "biome format --write ./src",
+"check": "biome check ./src",
+"typecheck": "tsc --noEmit",
+"test": "<%= it.testScript %>"
+<% } else if (it.frameworkConfig.framework === "bun-cli") { %>
+"dev": "bun run src/index.ts",
+"build": "bun build ./src/index.ts --outdir ./dist --target bun",
+"lint": "biome lint ./src",
+"format": "biome format --write ./src",
+"check": "biome check ./src",
+"typecheck": "tsc --noEmit",
+"test": "<%= it.testScript %>"
+<% } else if (it.frameworkConfig.framework === "library") { %>
+"dev": "tsc -p tsconfig.build.json --watch",
+"build": "tsc -p tsconfig.build.json",
+"lint": "biome lint ./src",
+"format": "biome format --write ./src",
+"check": "biome check ./src",
+"typecheck": "tsc --noEmit",
+"test": "<%= it.testScript %>",
+"clean": "tsc --build --clean tsconfig.build.json"
+<% } else { %>
+"lint": "biome lint ./src",
+"format": "biome format --write ./src",
+"check": "biome check ./src",
+"typecheck": "tsc --noEmit",
+"test": "<%= it.testScript %>"
+<% } %>
