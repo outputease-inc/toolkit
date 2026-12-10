@@ -1,0 +1,38 @@
+{
+  "name": "<%= it.projectName %>",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "<%= it.hookScript %>": "simple-git-hooks",
+<% if (it.agentsSource) { %>
+    "agents:generate": "outputease agents generate",
+    "agents:check": "outputease agents check",
+<% } %>
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "format": "turbo run format",
+    "check": "turbo run check",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "clean": "turbo run clean"
+  },
+  "simple-git-hooks": {
+    "commit-msg": "<%= it.pm.exec %> commitlint --edit $1"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "<%= it.floors["@commitlint/cli"] %>",
+    "@commitlint/config-conventional": "<%= it.floors["@commitlint/config-conventional"] %>",
+<% if (it.agentsSource) { %>
+    "@outputease/toolkit": "^<%= it.toolkitVersion %>",
+<% } %>
+    "simple-git-hooks": "<%= it.floors["simple-git-hooks"] %>",
+    "turbo": "<%= it.floors["turbo"] %>",
+    "@biomejs/biome": "<%= it.floors["@biomejs/biome"] %>",
+    "typescript": "<%= it.floors["typescript"] %>"
+  }<% if (it.pm.name !== "npm") { %>,
+  "packageManager": "<%= it.pm.packageManagerField %>"<% } %>
+}

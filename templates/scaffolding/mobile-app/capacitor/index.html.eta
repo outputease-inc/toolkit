@@ -1,0 +1,1 @@
+<%~ include("/partials/vite-index-html", it) %>

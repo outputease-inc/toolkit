@@ -1,0 +1,22 @@
+# <%= `${it.projectName}\n\n` %>Scaffolded with [OutputEase Toolkit](https://github.com/outputease-inc/toolkit).
+
+## Getting Started
+
+```bash
+<%= `${[it.pm.install, `${it.pm.run} dev`].join("\n")}\n` %>```
+
+## Scripts
+
+| Command | Description |
+|---------|-------------|
+| `<%= it.pm.run %> dev` | Start development server |
+| `<%= it.pm.run %> build` | Build for production |
+| `<%= it.pm.run %> lint` | Lint code with Biome |
+| `<%= it.pm.run %> format` | Format code with Biome |
+| `<%= it.pm.run %> check` | Check lint and formatting with Biome |
+| `<%= it.pm.run %> typecheck` | Run TypeScript type checking |
+| `<%= it.pm.run %> test` | Run the tests |
+<%~ (it.frameworkConfig.framework === "capacitor" ? [`| \`${it.pm.run} build && ${it.pm.run} cap:add:android\` | Create the Android project (once) |`, `| \`${it.pm.run} build && ${it.pm.run} cap:add:ios\` | Create the iOS project (once) |`, `| \`${it.pm.run} build && ${it.pm.run} cap:sync\` | Copy the web build into the native projects |`].join("\n") + "\n" : "") + "\n" %>
+## Tech Stack
+
+<%= `${it.stackSummary.map((tool) => `- ${tool}`).join("\n")}\n` %>

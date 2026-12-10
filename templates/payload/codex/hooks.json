@@ -1,0 +1,42 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|Read|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/.codex/hooks/protect-sensitive.js\"",
+            "commandWindows": "node \"$(git rev-parse --show-toplevel)/.codex/hooks/protect-sensitive.js\"",
+            "timeout": 5,
+            "statusMessage": "Checking file safety..."
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/.codex/hooks/protect-generated.js\"",
+            "commandWindows": "node \"$(git rev-parse --show-toplevel)/.codex/hooks/protect-generated.js\"",
+            "timeout": 5,
+            "statusMessage": "Checking generated-file safety..."
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/.codex/hooks/protect-sensitive-bash.js\"",
+            "commandWindows": "node \"$(git rev-parse --show-toplevel)/.codex/hooks/protect-sensitive-bash.js\"",
+            "timeout": 5,
+            "statusMessage": "Checking command safety..."
+          }
+        ]
+      }
+    ]
+  }
+}
