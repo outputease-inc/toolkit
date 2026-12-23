@@ -1,0 +1,26 @@
+node_modules/
+dist/
+.next/
+.turbo/
+build/
+*.log
+.env*
+!.env.example
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+/.outputease-first-run
+# Claude Code hook ledgers (per-session batched verify)
+.claude/.last-edits/
+# Claude Code personal settings: local-scope plugin enablement (scripts/install-claude-plugins.sh)
+.claude/settings.local.json
+<% if (it.pm.name === "yarn") { %>
+# Yarn 4 state and Plug'n'Play files (.yarnrc.yml selects the node-modules linker)
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+<% } %>

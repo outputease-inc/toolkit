@@ -1,0 +1,46 @@
+<% if (it.pm.name === "bun") { %>
+      - uses: <%= it.ciActions.setupNode %><%~ "\n" %>
+        with:
+          node-version: <%= it.nodeVersion %><%~ "\n" %>
+
+      - uses: <%= it.ciActions.setupBun %><%~ "\n" %>
+        with:
+          bun-version: "<%= it.pmVersion %>"
+
+      - uses: <%= it.ciActions.cache %><%~ "\n" %>
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('<%= it.pm.lockfile %>') }}
+          restore-keys: bun-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+<% } else if (it.pm.name === "pnpm") { %>
+      - uses: <%= it.ciActions.pnpmSetup %><%~ "\n" %>
+
+      - uses: <%= it.ciActions.setupNode %><%~ "\n" %>
+        with:
+          node-version: <%= it.nodeVersion %><%~ "\n" %>
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+<% } else if (it.pm.name === "yarn") { %>
+      - uses: <%= it.ciActions.setupNode %><%~ "\n" %>
+        with:
+          node-version: <%= it.nodeVersion %><%~ "\n" %>
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        run: yarn install --immutable
+<% } else { %>
+      - uses: <%= it.ciActions.setupNode %><%~ "\n" %>
+        with:
+          node-version: <%= it.nodeVersion %><%~ "\n" %>
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+<% } %>

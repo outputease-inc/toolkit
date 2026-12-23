@@ -1,0 +1,244 @@
+[
+  {
+    "id": "claude",
+    "displayName": "Claude Code",
+    "bucket": "cli",
+    "phase": "dogfood",
+    "instructions": {
+      "agentsMdSupport": "none",
+      "bridge": null,
+      "addendum": { "placement": "CLAUDE.md", "emitter": "instructions-claudemd" }
+    },
+    "mcp": {
+      "emit": { "path": ".mcp.json", "family": "mcp-json-mcpServers" },
+      "scopeCaveat": null,
+      "userGlobal": null
+    },
+    "skills": {
+      "readsAgentsSkillsDir": false,
+      "copyPath": ".claude/skills",
+      "argPlaceholder": "$ARGUMENTS",
+      "wrapper": null,
+      "descriptionCharLimit": null
+    },
+    "capabilities": {
+      "toolRestriction": true,
+      "modelInvocationControl": true,
+      "subagents": true,
+      "hooks": true
+    },
+    "docsUrl": ["https://code.claude.com/docs/en/overview"],
+    "asOf": "2026-11-30",
+    "notes": "Peer output, not privileged: CLAUDE.md = the core + claude instruction blocks (incl. the SPECKIT block) MINUS any block carrying paths:, which is deferred to .claude/rules/ instead (R2; spec 010 US7). CLAUDE.md is therefore not a superset of AGENTS.md."
+  },
+  {
+    "id": "codex",
+    "displayName": "OpenAI Codex CLI",
+    "bucket": "cli",
+    "phase": "dogfood",
+    "instructions": {
+      "agentsMdSupport": "native",
+      "bridge": null,
+      "addendum": null
+    },
+    "mcp": {
+      "emit": { "path": ".codex/config.toml", "family": "mcp-toml-codex" },
+      "scopeCaveat": "MCP servers load only when the repository is trusted (run codex and approve the repo).",
+      "userGlobal": { "path": "~/.codex/config.toml", "family": "mcp-toml-codex" }
+    },
+    "skills": {
+      "readsAgentsSkillsDir": true,
+      "copyPath": null,
+      "argPlaceholder": "free-text",
+      "wrapper": null,
+      "descriptionCharLimit": null
+    },
+    "capabilities": {
+      "toolRestriction": true,
+      "modelInvocationControl": true,
+      "subagents": true,
+      "hooks": true
+    },
+    "docsUrl": [
+      "https://learn.chatgpt.com/docs/agent-configuration/agents-md",
+      "https://learn.chatgpt.com/docs/build-skills",
+      "https://learn.chatgpt.com/docs/hooks",
+      "https://learn.chatgpt.com/docs/extend/mcp",
+      "https://learn.chatgpt.com/docs/agent-configuration/subagents"
+    ],
+    "asOf": "2026-11-30",
+    "notes": "File edits reach hooks as `apply_patch` with `tool_input.command`."
+  },
+  {
+    "id": "gemini",
+    "displayName": "Gemini CLI",
+    "bucket": "cli",
+    "phase": "dogfood",
+    "instructions": {
+      "agentsMdSupport": "bridge",
+      "bridge": { "file": ".gemini/settings.json", "emitter": "instructions-gemini-settings" },
+      "addendum": { "placement": "GEMINI.md", "emitter": "instructions-gemini-settings" }
+    },
+    "mcp": {
+      "emit": { "path": ".gemini/settings.json", "family": "mcp-gemini-settings" },
+      "scopeCaveat": null,
+      "userGlobal": null
+    },
+    "skills": {
+      "readsAgentsSkillsDir": true,
+      "copyPath": null,
+      "argPlaceholder": "{{args}}",
+      "wrapper": { "dir": ".gemini/commands", "family": "commands-toml-gemini" },
+      "descriptionCharLimit": null
+    },
+    "capabilities": {
+      "toolRestriction": false,
+      "modelInvocationControl": false,
+      "subagents": true,
+      "hooks": true
+    },
+    "docsUrl": ["https://github.com/google-gemini/gemini-cli", "https://geminicli.com/docs/hooks/"],
+    "asOf": "2026-11-30",
+    "notes": "AGENTS.md not read by default (upstream issue closed not-planned); bridged via .gemini/settings.json context.fileName (nested v2 key, not legacy flat contextFileName). One emitter owns the whole settings.json (bridge + mcpServers) and emits GEMINI.md only if gemini-scoped blocks exist."
+  },
+  {
+    "id": "opencode",
+    "displayName": "OpenCode",
+    "bucket": "cli",
+    "phase": "dogfood",
+    "instructions": {
+      "agentsMdSupport": "native",
+      "bridge": null,
+      "addendum": { "placement": "opencode.json:instructions", "emitter": "instructions-opencode-json" }
+    },
+    "mcp": {
+      "emit": { "path": "opencode.json", "family": "mcp-opencode-json" },
+      "scopeCaveat": null,
+      "userGlobal": null
+    },
+    "skills": {
+      "readsAgentsSkillsDir": true,
+      "copyPath": null,
+      "argPlaceholder": "$ARGUMENTS",
+      "wrapper": { "dir": ".opencode/commands", "family": "commands-md-opencode" },
+      "descriptionCharLimit": null
+    },
+    "capabilities": {
+      "toolRestriction": true,
+      "modelInvocationControl": true,
+      "subagents": true,
+      "hooks": false
+    },
+    "docsUrl": [
+      "https://opencode.ai/docs/",
+      "https://opencode.ai/config.json",
+      "https://opencode.ai/docs/skills/",
+      "https://opencode.ai/docs/build/plugins/"
+    ],
+    "asOf": "2026-11-30",
+    "notes": "There is no description cap in 2.x, and the guard plugin exports both the 1.x and 2.x shapes."
+  },
+  {
+    "id": "cursor",
+    "displayName": "Cursor",
+    "bucket": "ide",
+    "phase": "toolkit",
+    "instructions": {
+      "agentsMdSupport": "native",
+      "bridge": null,
+      "addendum": { "placement": ".cursor/rules/outputease.mdc", "emitter": "instructions-mdc-rule" }
+    },
+    "mcp": {
+      "emit": { "path": ".cursor/mcp.json", "family": "mcp-json-mcpServers" },
+      "scopeCaveat": null,
+      "userGlobal": null
+    },
+    "skills": {
+      "readsAgentsSkillsDir": true,
+      "copyPath": null,
+      "argPlaceholder": "free-text",
+      "wrapper": null,
+      "descriptionCharLimit": null
+    },
+    "capabilities": {
+      "toolRestriction": false,
+      "modelInvocationControl": true,
+      "subagents": true,
+      "hooks": true
+    },
+    "docsUrl": ["https://cursor.com/docs"],
+    "asOf": "2026-11-30",
+    "notes": "Reads AGENTS.md (root + nested). .cursor/rules/*.mdc uses alwaysApply: true. .cursor/mcp.json reuses the mcpServers shape with explicit type: stdio. The disable-model-invocation bug affects plugin-delivered skills only, not repo skills."
+  },
+  {
+    "id": "copilot",
+    "displayName": "GitHub Copilot",
+    "bucket": "ide",
+    "phase": "toolkit",
+    "instructions": {
+      "agentsMdSupport": "native",
+      "bridge": null,
+      "addendum": { "placement": ".github/copilot-instructions.md", "emitter": "instructions-copilot-md" }
+    },
+    "mcp": {
+      "emit": { "path": ".mcp.json", "family": "mcp-json-mcpServers" },
+      "scopeCaveat": null,
+      "userGlobal": null
+    },
+    "skills": {
+      "readsAgentsSkillsDir": true,
+      "copyPath": null,
+      "argPlaceholder": "free-text",
+      "wrapper": null,
+      "descriptionCharLimit": 1024
+    },
+    "capabilities": {
+      "toolRestriction": false,
+      "modelInvocationControl": true,
+      "subagents": false,
+      "hooks": true
+    },
+    "docsUrl": [
+      "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers",
+      "https://code.visualstudio.com/docs/agent-customization/migrate-customizations"
+    ],
+    "asOf": "2026-11-30",
+    "notes": "Root `.mcp.json`; the Local harness is deprecated."
+  },
+  {
+    "id": "windsurf",
+    "displayName": "Windsurf / Devin",
+    "bucket": "ide",
+    "phase": "toolkit",
+    "instructions": {
+      "agentsMdSupport": "native",
+      "bridge": null,
+      "addendum": {
+        "placement": ".windsurf/rules/outputease.md",
+        "emitter": "instructions-windsurf-rule",
+        "charLimit": 12000
+      }
+    },
+    "mcp": {
+      "emit": { "path": ".devin/mcp_config.json", "family": "mcp-json-mcpServers" },
+      "scopeCaveat": null,
+      "userGlobal": { "path": "~/.config/devin/mcp_config.json", "family": "mcp-json-mcpServers" }
+    },
+    "skills": {
+      "readsAgentsSkillsDir": true,
+      "copyPath": null,
+      "argPlaceholder": "free-text",
+      "wrapper": null,
+      "descriptionCharLimit": null
+    },
+    "capabilities": {
+      "toolRestriction": false,
+      "modelInvocationControl": false,
+      "subagents": true,
+      "hooks": true
+    },
+    "docsUrl": ["https://docs.devin.ai/desktop/devin-local/customizations"],
+    "asOf": "2026-11-30",
+    "notes": "`.devin/mcp_config.json` and `~/.config/devin/mcp_config.json`."
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [".outputease-workflow/workflow-rules.md"],
+  "permission": {
+    "bash": {
+      "git push": "ask",
+      "git push *": "ask",
+      "gh pr create": "ask",
+      "gh pr create *": "ask"
+    }
+  }
+}
