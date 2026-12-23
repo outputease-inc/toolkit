@@ -1,0 +1,116 @@
+/**
+ * Which files the toolkit merges into, and with which merge (data-model §3 and §4; D13).
+ *
+ * The one table of them. A first setup and `outputease update` both work out their merges here, so a
+ * file added to it is merged by both.
+ */
+import { join } from "node:path";
+import { workflowAgentSchema } from "../allow-list";
+import { runGit } from "../git";
+import { entryAt } from "../ignored";
+import {
+  RETIRED_ENTRIES,
+  renderWorkflowMergeEntries,
+  type WorkflowMergeFile,
+  type WorkflowRenderRecord,
+} from "../render";
+import { mergeCodexHooks } from "./codex-hooks";
+import { mergeGitignore } from "./gitignore";
+import { mergeOpencode } from "./opencode-json";
+import { mergeSettings } from "./settings";
+import { type MergeResult, type MergeTarget, readMergeTarget } from "./target";
+
+type JsonPath = WorkflowMergeFile["path"];
+
+/** The merge for each JSON file. `.gitignore` has a function of its own. */
+const JSON_MERGES: Readonly<Record<JsonPath, typeof mergeOpencode>> = {
+  ".claude/settings.json": mergeSettings,
+  ".codex/hooks.json": mergeCodexHooks,
+  ".opencode/opencode.json": mergeOpencode,
+};
+
+/**
+ * The project's files with one of these names, in any folder: those that git has or would take. There is
+ * none of an installed package among them, nor of a repository inside this one, which stands for itself.
+ * Where git cannot say, for example before `git init`, there is none.
+ */
+function filesNamed(dir: string, names: readonly string[]): string[] {
+  const { status, stdout } = runGit(dir, [
+    ...["ls-files", "-z", "--cached", "--others"],
+    ...["--exclude-standard", "--", ...names.map((name) => `:(glob)**/${name}`)],
+  ]);
+  return status === 0 ? stdout.split("\0").filter((path) => path !== "") : [];
+}
+
+/** One file's merge, worked out and not written. */
+export interface PlannedMerge {
+  /** Relative to the project, with forward slashes. */
+  readonly path: string;
+  /** What is there, for `writeMergeTarget`. */
+  readonly target: MergeTarget;
+  readonly result: MergeResult;
+}
+
+type Merge = (target: MergeTarget, recorded: readonly string[]) => MergeResult;
+
+/**
+ * What `merge` makes of `target`. Of a file that can be read and not written, only what it lacks is
+ * the user's to add, and one that lacks nothing is as done as any other.
+ */
+function mergeInto(target: MergeTarget, recorded: readonly string[], merge: Merge): MergeResult {
+  const result = merge(target, recorded);
+  if (result.kind !== "skipped" || target.kind !== "unusable" || target.text === undefined) {
+    return result;
+  }
+  const would = merge({ kind: "text", text: target.text }, recorded);
+  if (would.kind === "skipped") return result;
+  if (would.text === null) return would;
+  const there = result.missing.filter((id) => !would.added.includes(id));
+  // As if they were recorded, a merge does not ask for them. They are the user's all the same.
+  return { ...merge(target, [...recorded, ...there]), owned: result.owned };
+}
+
+/**
+ * Every merge for `record` in the project at `dir`. It writes nothing. `recorded` is the record's
+ * `workflow.merged`, empty on a first setup. A file it does not name counts as recorded with no
+ * entries, so it gains them all (L64).
+ *
+ * A recorded file of an agent that `record` does not have any more is there too, and loses the toolkit's
+ * hooks that are recorded. One that has no merge here is not: nobody knows what its ids stand for.
+ */
+export function planMerges(
+  dir: string,
+  record: WorkflowRenderRecord,
+  recorded: Readonly<Record<string, readonly string[]>> = {},
+  retired = RETIRED_ENTRIES,
+): PlannedMerge[] {
+  const planned = (path: string, merge: Merge): PlannedMerge => {
+    const target = readMergeTarget(dir, path);
+    return { path, target, result: mergeInto(target, recorded[path] ?? [], merge) };
+  };
+  // Another file of the project's. Below a file or a folder that cannot be opened there is none.
+  const read = (path: string): MergeTarget =>
+    entryAt(join(dir, path)) === undefined ? { kind: "absent" } : readMergeTarget(dir, path);
+  const named = (names: readonly string[]) => filesNamed(dir, names);
+  const shipped = renderWorkflowMergeEntries(record).map(({ path }) => path);
+  const { workflow } = record;
+  const files = renderWorkflowMergeEntries({
+    workflow: { ...workflow, agentTargets: workflowAgentSchema.options },
+  }).flatMap((file) => {
+    if (shipped.includes(file.path)) return [{ file, out: retired }];
+    if (!Object.hasOwn(recorded, file.path)) return [];
+    // They start guard files that nobody has without the toolkit, and that the user is told to delete. A
+    // rule can be the user's own, whatever the record says: a pull request can write anything in there.
+    const hooks = file.entries.filter((entry) => "hook" in entry);
+    const out = [...retired, ...hooks.map(({ id }) => id)];
+    return [{ file: { ...file, entries: [] }, out }];
+  });
+  return [
+    ...files.map(({ file, out }) =>
+      planned(file.path, (target, ids) =>
+        JSON_MERGES[file.path](target, file, ids, out, read, named),
+      ),
+    ),
+    planned(".gitignore", (target, ids) => mergeGitignore(target, ids, retired)),
+  ];
+}

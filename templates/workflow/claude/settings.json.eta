@@ -1,0 +1,53 @@
+<%
+/*
+ * The entries a workflow project gets in .claude/settings.json: ask before a push or a pull
+ * request, do not read secret files, and run the two guard hooks. They are merged into the file
+ * when the project already has one, where a hook is recognised by its command.
+ * Every entry is copied from templates/scaffolding/claude/.claude/settings.json.eta, but for the
+ * guards' names, which end in .cjs here. src/workflow/render.test.ts compares the two.
+ */
+%>
+{
+  "permissions": {
+    "ask": [
+      "Bash(git push *)",
+      "PowerShell(git push *)",
+      "Bash(gh pr create *)",
+      "PowerShell(gh pr create *)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Read(.env.local)",
+      "Read(.env.*.local)",
+      "Read(.env.development)",
+      "Read(.env.production)",
+      "Read(.env.test)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-sensitive.cjs\"",
+            "timeout": 5,
+            "statusMessage": "Checking file safety..."
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-sensitive-bash.cjs\"",
+            "timeout": 5,
+            "statusMessage": "Checking command safety..."
+          }
+        ]
+      }
+    ]
+  }
+}
