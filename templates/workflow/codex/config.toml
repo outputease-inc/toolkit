@@ -1,0 +1,3 @@
+# Codex asks you before a push or a pull request. Without this line, an AI model can answer for you.
+# It has to stay above the first [table].
+approvals_reviewer = "user"

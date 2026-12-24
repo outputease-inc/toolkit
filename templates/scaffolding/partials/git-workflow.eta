@@ -1,0 +1,46 @@
+<%
+/*
+ * What an agent may do with git, word for word the same in the instructions of a new project and in
+ * the rules of a project that has only the workflow. The shipped skills point at these headings and
+ * trigger numbers by name, so rename or renumber one only together with the skills.
+ */
+%>
+## Git Workflow
+
+Git decisions sit on three axes, each decided separately: where to edit, how the work lands, and what an agent may do without being asked. The answer to one never settles another. A worktree is not a pull request, and permission to commit is not permission to push.
+
+### Axis 1: Isolation
+
+Edit in the main checkout, the folder the project was cloned or created in, unless one of these is true:
+
+1. You are executing a written plan<% if (it.specKit) { %>, `/speckit-implement` included<% } %>.
+2. Two or more agents will edit files at the same time. Each one needs its own worktree.
+3. The main checkout holds uncommitted work that is not part of this task.
+
+Then work in a git worktree, a second folder of the same repository with its own branch. Create it with your agent's own worktree feature if it has one, or with `git worktree add`. Remove it once the work has landed.
+
+### Axis 2: Integration
+
+By default, work lands as commits on the default branch. Propose a pull request instead when one of these is true:
+
+1. The change is breaking: its message carries a `!` after the type or scope, or a `BREAKING CHANGE:` footer.
+2. It changes how stored data is laid out, such as a database schema or a migration.
+3. It touches security: sign-in, permissions, secrets, or personal data.
+4. It comes from someone outside the project's team.
+5. The user, the project's own rules, or a protected branch asks for one.
+
+Nothing checks this list for you, the commit check included. Go through it before you commit.
+
+### Axis 3: Authority
+
+- **An agent may commit without being asked**, with `/commit` or `/checkpoint`. A commit stays on this machine and can be undone.
+- **Pushing, opening a pull request, merging one, and changing a commit that is already pushed each need the user's explicit word.** Propose it and wait.
+
+This holds in every agent, whether or not it shows a permission prompt. When the user runs a ritual, that is their word for what the ritual does and nothing more: `/session-end` pushes, `/commit` does not. Work the user asked you to hold back stays uncommitted.
+
+### Pushing
+
+1. Run `git fetch origin` and confirm you are not behind: `git rev-list --count HEAD..origin/<branch>` prints `0`. A branch that was never pushed has nothing to compare with.
+2. Push with an explicit source ref: `git push origin HEAD:refs/heads/<branch>`.
+
+A rejected push usually means the remote has commits you do not. Integrate them with a rebase or a merge, then push again. Never force a push. If the project has no remote yet, say so and leave the work committed.

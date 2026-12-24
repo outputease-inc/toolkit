@@ -1,0 +1,125 @@
+<%
+/*
+ * The workflow rules text, the same for every agent. Inputs:
+ *   it.specKit         whether the project uses spec-kit
+ *   it.specKitPrimary  the agent spec-kit was installed for, or null
+ *   it.skills          the names of the skills the project ships
+ *   it.gitWorkflow     the Git Workflow section, which the instructions of a new project have too:
+ *                      templates/scaffolding/partials/git-workflow.eta
+ *
+ * The shipped skills point at these headings and trigger numbers by name, so rename or renumber
+ * one only together with the skills. Keep the whole text well under 10,000 bytes: Codex cuts a
+ * longer one.
+ *
+ * One entry per ritual, in the order a session meets them: what it does, and when to use it.
+ * Only the shipped ones are rendered, and every shipped one needs an entry here.
+ */
+const rituals = {
+  "first-run": ["Set up a new clone, once", "The first session in a clone (see First Run)"],
+  quickstart: ["Load the priorities, the git state, and the current feature", "The start of every session"],
+  recover: ["Find out where an interrupted session stopped", "After a crash or a lost session"],
+  capture: ["Add an idea to the backlog in `TODO.md`", "When an idea comes up that is not for now"],
+  "develop-idea": ["Turn an idea into an agreed design", "Before building something new"],
+  checkpoint: ["Save unfinished work as a `wip` commit", "Every 15-30 minutes, and before anything risky"],
+  "dev-check": ["Run the project's own checks and a secret scan", "Before committing, and before saying work is done"],
+  commit: ["Commit finished work with a proper message", "When a unit of work is finished"],
+  "security-review": ["Look for security problems", "Before a release, and after changing sign-in, data access, or anything public"],
+  "speckit-archive": ["Move a finished spec to `archive/specs/`", "When its feature has shipped"],
+  "session-end": ["Update `HANDOFF.md` and `TODO.md`, commit, and push", "The end of every session"],
+};
+%>
+These are the working rules for AI agents in this project. The project's own `CLAUDE.md` and `AGENTS.md` win wherever they disagree with this file.
+
+This file is maintained by `outputease update`, a command of the tool that set this workflow up. Project rules belong in `CLAUDE.md` or `AGENTS.md`, not here. The rituals below never edit this file.
+
+## Session Workflow
+
+The rituals are skills. In Codex, type `$` wherever this file writes `/` before a skill's name, as in `$quickstart`.
+
+| Ritual | What it does | When to use it |
+|---|---|---|
+<% Object.entries(rituals).filter(([name]) => it.skills.includes(name)).forEach(([name, [purpose, when]]) => { %>
+| `/<%= name %>` | <%= purpose %> | <%= when %> |
+<% }) %>
+
+The rituals share two files at the top of the project. `HANDOFF.md` says where the work stands and what comes next. `TODO.md` holds ideas for later.
+
+`/dev-check` runs the checks a project defines: its `package.json` scripts if it has them, and any commands listed under `checks` in `.outputease-workflow/config.json`, such as `"checks": ["pytest"]`.
+
+Name files from the project's top folder, or `cd` to an absolute path: Claude Code asks about a relative `cd` followed by a read.
+
+### /checkpoint or /commit
+
+One question decides: is this unit of work finished?
+
+- **No**: `/checkpoint`. It commits as `chore(<scope>): wip <description>`, and notes in `HANDOFF.md` or `TODO.md` anything that happened outside git, such as an answer that came in.
+- **Yes**: `/commit`. Its message is one that can stand in the history.
+- **Not sure**: `/checkpoint`.
+
+On a branch, squash the `wip` commits before the work lands. On the default branch (usually `main`) a `wip` commit is permanent, because no later step cleans it up. There, finish the work and `/commit` it, or move to a branch first: `git switch -c <branch>` takes the uncommitted changes along.
+
+<%~ it.gitWorkflow %>
+
+## Commit Conventions
+
+Messages follow [Conventional Commits](https://www.conventionalcommits.org/): `<type>(<scope>): <description>`, as in `fix(import): skip empty rows`. `/commit` holds the full message rules, and finds the scopes this project allows, so commit through it.
+
+Where the project's commit check is set up (see First Run), a message that breaks the rules is blocked. Fix the message. Never pass `--no-verify`, which switches the check off.
+
+## Process Skill Routing
+
+The superpowers plugin is optional. It adds skills for how to approach a piece of work ([what it is and how to install it](https://github.com/obra/superpowers)).
+<% if (it.specKit) { %>
+
+A feature that takes several sessions goes through `/speckit-*` instead (see Spec-Driven Development). The debugging, testing, and finishing advice below still applies inside it.
+<% } %>
+
+### When the superpowers plugin is installed
+
+Match the moment, and use the skill before you start.
+
+| Moment | Skill |
+|---|---|
+| A new idea or feature | `superpowers:brainstorming` |
+| Clear requirements, several steps | `superpowers:writing-plans` |
+| A written plan to carry out | `superpowers:executing-plans` or `superpowers:subagent-driven-development` |
+| A bug, a failing test, a surprise | `superpowers:systematic-debugging`, before proposing a fix |
+| Writing code for a feature or a fix | `superpowers:test-driven-development` |
+| About to say it is done | `superpowers:verification-before-completion` |
+| Work ready for review | `superpowers:requesting-code-review` |
+| Review comments received | `superpowers:receiving-code-review` |
+| A branch ready to land | `superpowers:finishing-a-development-branch` |
+
+### Process discipline, without the plugin
+
+For anything more than a small change, follow the same order by hand:
+
+1. **Design before building**: settle the goal and compare two or three ways to reach it.
+2. **Plan before executing**: write down the steps, and how you will check each one.
+3. **Root cause before fixing**: reproduce the bug and explain it before you change anything.
+4. **Evidence before done**: run the checks and read their output before you say it works.
+<% if (it.specKit) { %>
+
+## Spec-Driven Development
+
+This project uses [spec-kit](https://github.com/github/spec-kit) for features that take several sessions. Smaller work follows Process Skill Routing. Run its commands in this order:
+
+1. `/speckit-specify`: write down what to build and why.
+2. `/speckit-clarify`: settle the open questions.
+3. `/speckit-plan`: decide how to build it.
+4. `/speckit-tasks`: break the plan into tasks.
+5. `/speckit-analyze`: check that the spec, the plan, and the tasks agree.
+6. `/speckit-implement`: build it, task by task.
+
+Each feature has a numbered folder, `specs/NNN-short-name/`, with its `spec.md`, `plan.md`, and `tasks.md`. Once the feature has shipped, `/speckit-archive` moves the folder to `archive/specs/`.
+<% if (it.specKitPrimary === "opencode") { %>
+
+In OpenCode, spec-kit's own commands have a dot in their names, as in `/speckit.specify`. `/speckit-archive` keeps its hyphen.
+<% } %>
+<% } %>
+
+## First Run
+
+Git does not copy hooks, so each new clone needs the commit check set up once. `/first-run` does that, with any other setup the project needs, and then writes the marker `.outputease-first-run` at the top of the project. Git ignores the marker.
+
+If the marker is missing, suggest `/first-run` to the user before other work. Suggest it once, and carry on if they say no. In a worktree, look for the marker in the main checkout.

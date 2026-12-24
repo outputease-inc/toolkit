@@ -1,0 +1,25 @@
+<% /*
+  What the toolkit, an agent or spec-kit writes. Biome leaves it alone, because `outputease update` and
+  `agents check` take a reformatted file for an edit by hand. The list names every agent, since one that
+  is added later does not change biome.json. In .vscode are the settings that spec-kit has for Copilot.
+
+  No pattern for a folder starts with `**` here. Up to 2.6.2, Biome holds the project's own path against those
+  as well, and a worktree of Claude Code's is in .claude/worktrees/: there `biome check .` would find no file.
+*/
+const names = [
+  ".agents", ".claude", ".codex", ".cursor", ".devin", ".gemini", ".opencode", ".specify", ".vscode",
+  ".windsurf", ".mcp.json", "opencode.json",
+];
+%>
+<% for (const name of names) { %>
+      "!<%= name %>",
+<% } %>
+<% if (it.scope === "monorepo") { %>
+<% /* A member that is made with agents of its own has their files in its folder. */ %>
+      "!{apps,packages}/*/{<%= names.join(",") %>}",
+<% } %>
+<% /*
+  Among them CLAUDE.md, AGENTS.md and the project's docs. Biome formats Markdown as from 2.6, and an older
+  one never reads it, so this says the same to both.
+*/ %>
+      "!**/*.md",
