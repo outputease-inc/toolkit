@@ -1,0 +1,33 @@
+<% /* An app that is added later gets no .gitignore of its own, so this one is for every framework. */ %>
+node_modules/
+dist/
+.next/
+next-env.d.ts
+.astro/
+.turbo/
+build/
+coverage/
+*.log
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+
+<%~ include("/partials/gitignore-secrets") %>
+
+/.outputease-first-run
+# Claude Code hook ledgers: the files each session edited, for the typecheck at the end of a turn
+.claude/.last-edits/
+# Claude Code personal settings: local-scope plugin enablement (scripts/install-claude-plugins.sh)
+.claude/settings.local.json
+# Claude Code's own worktrees: each one is a second checkout of this repository
+.claude/worktrees/
+<% if (it.pm.name === "yarn") { %>
+# Yarn 4 state and Plug'n'Play files (.yarnrc.yml selects the node-modules linker)
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+<% } %>

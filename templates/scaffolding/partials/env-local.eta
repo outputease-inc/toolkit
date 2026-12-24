@@ -1,0 +1,1 @@
+After a clone, run `cp .env.example <%= it.envLocal %>` and fill it in.<%= it.scope === "monorepo" ? " The app reads the env files of its own folder, not those at the root." : "" %> On the machine that ran `outputease init` the file is already there.

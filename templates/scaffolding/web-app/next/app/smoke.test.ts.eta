@@ -1,0 +1,3 @@
+<% if (it.plainSample) { %>
+<%~ include("/partials/smoke-test", it) %>
+<% } %>

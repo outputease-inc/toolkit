@@ -1,0 +1,13 @@
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  // `next dev` would otherwise write instructions of its own for coding agents into AGENTS.md. The
+  // guides that they point to are in node_modules/next/dist/docs/.
+  agentRules: false,
+  // This stops a second block, about upgrades. It also turns off Next.js's reminders about security
+  // releases, so run `<%= it.auditCommand %>` now and then. Next.js lists the setting under
+  // "Experiments" when it starts.
+  experimental: { agentUpgrade: false },
+};
+
+export default nextConfig;

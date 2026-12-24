@@ -1,0 +1,7 @@
+# Bun config for the outputease CLI. Intentionally holds no settings.
+#
+# bin/_launcher.cjs runs the CLI as `bun --config=<this file> <entry>`. Without
+# it, Bun reads bunfig.toml from the directory the CLI is run in, so a project's
+# `preload` (or any other setting) would execute inside the CLI before any
+# toolkit code. The launcher needs this file: Bun exits when --config names a
+# file that does not exist.

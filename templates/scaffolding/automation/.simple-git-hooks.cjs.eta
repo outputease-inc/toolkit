@@ -1,0 +1,77 @@
+/**
+ * The commit check: git runs commitlint on the message of each commit. simple-git-hooks reads this file
+ * when the packages are installed, and writes the hook.
+ *
+ * It would write to the nearest repository, also to one around this folder, where the check cannot run. So
+ * the check is set up only where .git stands beside this file, and where git reads the hooks of this
+ * repository. Every hook that is there already stays. A commit-msg hook of your own does too, and then there
+ * is no check: to have both, run CHECK in that hook.
+ */
+const { execFileSync } = require("node:child_process");
+const { lstatSync, readFileSync } = require("node:fs");
+const { join, resolve } = require("node:path");
+
+const CHECK = '<%= it.commitCheck %>';
+
+/** A folder that git names, of the repository beside this file. It throws where git names none. */
+function folderOf(...question) {
+  const args = ["--git-dir", join(__dirname, ".git"), ...question];
+  const said = execFileSync("git", args, { cwd: __dirname, encoding: "utf8", stdio: "pipe" });
+  return resolve(__dirname, said.replace(/\r?\n$/, ""));
+}
+
+/** The core.hooksPath of this repository's own. simple-git-hooks knows no other. */
+function ownHooksPath() {
+  try {
+    return folderOf("config", "--local", "core.hooksPath");
+  } catch {
+    return undefined;
+  }
+}
+
+/** The text of a hook, empty where it cannot be read, and undefined where there is none. */
+function textOf(hook) {
+  try {
+    lstatSync(hook);
+  } catch {
+    return undefined;
+  }
+  try {
+    return readFileSync(hook, "utf8");
+  } catch {
+    return "";
+  }
+}
+
+/** Whether simple-git-hooks did not write it. Each hook of its own has this name in it. */
+const isYours = (text) => text !== undefined && !text.includes("SKIP_SIMPLE_GIT_HOOKS");
+
+/** Why the check is not set up here, or undefined where it is. Empty where your own hook runs commitlint. */
+function whyNot() {
+  let read;
+  let usual;
+  try {
+    // With core.hooksPath, git reads its hooks from another folder than the one in .git.
+    read = folderOf("rev-parse", "--git-path", "hooks");
+    usual = join(folderOf("rev-parse", "--git-common-dir"), "hooks");
+  } catch {
+    return "git finds no repository of its own in this folder";
+  }
+  const stays = (hook) => `your own commit-msg hook stays as it is, ${hook}`;
+  const [hook, other] = [read, usual].map((folder) => join(folder, "commit-msg"));
+  const text = textOf(hook);
+  if (isYours(text)) return /^[^#\n]*commitlint/m.test(text) ? "" : stays(hook);
+  if (read !== usual && read !== ownHooksPath()) {
+    return `git reads its hooks from ${read}, where your core.hooksPath points`;
+  }
+  // An older simple-git-hooks writes there, whatever core.hooksPath says.
+  return isYours(textOf(other)) ? stays(other) : undefined;
+}
+
+const reason = whyNot();
+if (reason) process.stdout.write(`[INFO] No commit check is set up: ${reason}\n`);
+
+module.exports = {
+  ...(reason === undefined ? { "commit-msg": CHECK } : {}),
+  preserveUnused: true,
+};

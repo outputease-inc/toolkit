@@ -1,0 +1,58 @@
+<%
+/*
+ * The entries a workflow project gets in .claude/settings.json: ask before a push or a pull
+ * request, do not read secret files, and run the two guard hooks. They are merged into the file
+ * when the project already has one, where a hook is recognised by what it starts: its command and its
+ * args. To change those is to rename an entry, so the old one goes into RENAMED_ENTRIES (render.ts).
+ * The rules and the guards are copied from templates/scaffolding/claude/.claude/settings.json.eta. The
+ * guards' names end in .cjs here. src/workflow/render.test.ts compares the two.
+ */
+%>
+{
+  "permissions": {
+    "ask": [
+      "Bash(git push *)",
+      "PowerShell(git push *)",
+      "Bash(gh pr create *)",
+      "PowerShell(gh pr create *)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Read(.env.local)",
+      "Read(.env.*.local)",
+      "Read(.env.development)",
+      "Read(.env.production)",
+      "Read(.env.test)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|Read|Grep|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-sensitive.cjs"],
+            "onFailure": "block",
+            "timeout": 10,
+            "statusMessage": "Checking file safety..."
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-sensitive-bash.cjs"],
+            "onFailure": "block",
+            "timeout": 10,
+            "statusMessage": "Checking command safety..."
+          }
+        ]
+      }
+    ]
+  }
+}
