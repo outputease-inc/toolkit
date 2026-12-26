@@ -1,0 +1,70 @@
+<%
+/*
+ * HANDOFF.md, written only when the project has none, and the user's own file after that. Input:
+ *   it.skills  the names of the skills the project ships
+ *
+ * The rituals (/quickstart and /session-end) read and rewrite this file by its title, its two bold lines, its headings and its table columns, so change one of those only
+ * together with the skills.
+ *
+ * One command per skill, in the order a session meets them. Only the shipped ones are rendered,
+ * and every shipped one needs an entry here.
+ */
+const commands = {
+  "first-run": "Set up a new clone, once",
+  quickstart: "Start a session: the priorities, the git state, and what an interrupted one left",
+  capture: "Add an idea to the backlog in `TODO.md`",
+  "develop-idea": "Turn an idea into an agreed design",
+  "dev-check": "Run the project's own checks and a secret scan",
+  commit: "Commit finished work, or unfinished work with `wip`, without pushing",
+  "security-review": "Look for security problems",
+  "speckit-archive": "Move a finished spec to `archive/specs/`",
+  "session-end": "Update this file and `TODO.md`, commit, and push",
+};
+%>
+# Next Steps
+
+**Last Session**: none yet
+**Current Focus**: not set yet
+
+<!-- Where the work stands, for whoever picks it up next. /session-end updates this file. The newest session replaces the one named above, and git history keeps the older ones. -->
+
+## Priority Queue
+
+### Immediate
+
+<!-- What to do first in the next session, as a numbered list. Delete an item once it is done. -->
+
+### Next Up
+
+<!-- What comes after that. -->
+
+## Risks & Blockers
+
+<!-- Anything that could stop the work. Severity is HIGH, MEDIUM, or LOW. Delete a row once it is resolved. -->
+
+| Severity | Issue | Status | Owner |
+|----------|-------|--------|-------|
+
+## Recently Completed
+
+<!-- The last five finished items, newest first. -->
+
+| Date | Item | Branch |
+|------|------|--------|
+
+## Recent Session Log
+
+<!-- The last five sessions, newest first, one row each. -->
+
+| Date | Work Completed | Next Action |
+|------|----------------|-------------|
+
+## Quick Commands
+
+Each command is a skill. In Codex, type `$` in place of `/`, as in `$quickstart`.
+
+| Command | Purpose |
+|---------|---------|
+<% Object.entries(commands).filter(([name]) => it.skills.includes(name)).forEach(([name, purpose]) => { %>
+| `/<%= name %>` | <%= purpose %> |
+<% }) %>

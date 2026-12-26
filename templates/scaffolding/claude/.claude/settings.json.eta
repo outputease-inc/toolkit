@@ -1,0 +1,125 @@
+{
+  "permissions": {
+    "allow": [
+<% if (it.pm.name === "bun") { %>
+      "Bash(bun install)",
+      "Bash(bun test *)",
+      "Bash(bun run test *)",
+      "Bash(bun run dev)",
+      "Bash(bun run build)",
+      "Bash(bun run lint)",
+      "Bash(bun run format)",
+      "Bash(bun run check)",
+      "Bash(bun run typecheck)",
+      "Bash(bunx biome check *)"
+<% } else if (it.pm.name === "npm") { %>
+      "Bash(npm install)",
+      "Bash(npm test *)",
+      "Bash(npm run test *)",
+      "Bash(npx vitest run *)",
+      "Bash(npm run dev)",
+      "Bash(npm run build)",
+      "Bash(npm run lint)",
+      "Bash(npm run format)",
+      "Bash(npm run check)",
+      "Bash(npm run typecheck)",
+      "Bash(npx biome check *)"
+<% } else if (it.pm.name === "yarn") { %>
+      "Bash(yarn install)",
+      "Bash(yarn test *)",
+      "Bash(yarn vitest run *)",
+      "Bash(yarn dev)",
+      "Bash(yarn build)",
+      "Bash(yarn lint)",
+      "Bash(yarn format)",
+      "Bash(yarn run check)",
+      "Bash(yarn typecheck)",
+      "Bash(yarn biome check *)"
+<% } else if (it.pm.name === "pnpm") { %>
+      "Bash(pnpm install)",
+      "Bash(pnpm test *)",
+      "Bash(pnpm run test *)",
+      "Bash(pnpm exec vitest run *)",
+      "Bash(pnpm run dev)",
+      "Bash(pnpm run build)",
+      "Bash(pnpm run lint)",
+      "Bash(pnpm run format)",
+      "Bash(pnpm run check)",
+      "Bash(pnpm run typecheck)",
+      "Bash(pnpm exec biome check *)"
+<% } %>
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "PowerShell(git push *)",
+      "Bash(gh pr create *)",
+      "PowerShell(gh pr create *)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Read(.env.local)",
+      "Read(.env.*.local)",
+      "Read(.env.development)",
+      "Read(.env.production)",
+      "Read(.env.test)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|Read|Grep|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-sensitive.js"],
+            "onFailure": "block",
+            "timeout": 10,
+            "statusMessage": "Checking file safety..."
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-sensitive-bash.js"],
+            "onFailure": "block",
+            "timeout": 10,
+            "statusMessage": "Checking command safety..."
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/after-edit.js"],
+            "timeout": 15,
+            "statusMessage": "Formatting the edited file..."
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/batch-typecheck.js"],
+            "asyncRewake": true,
+            "timeout": 120,
+            "statusMessage": "Typechecking what was edited..."
+          }
+        ]
+      }
+    ]
+  }
+}

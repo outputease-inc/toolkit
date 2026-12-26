@@ -1,0 +1,13 @@
+- Node.js <%= it.nodeVersion %> or later
+<% if (it.pm.name === "npm") { %>
+- npm, which comes with Node.js
+<% } else { %>
+- <%= it.pm.name %> <%= it.pmVersion %>, the version named in `package.json`
+<% } %>
+<% if (it.frameworkConfig.framework === "tauri") { %>
+- Rust, for the desktop app
+<% } else if (it.frameworkConfig.framework === "capacitor") { %>
+- Xcode for iOS; Android Studio and Java <%= it.javaVersion %> for Android
+<% } else if (it.frameworkConfig.framework === "bun-cli" && it.pm.name !== "bun") { %>
+- Bun, which runs and builds the CLI
+<% } %>

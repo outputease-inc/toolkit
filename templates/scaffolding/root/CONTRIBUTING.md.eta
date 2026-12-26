@@ -1,0 +1,117 @@
+<% /* What states the project's own rules. A project that is made for no agent has neither file. */ %>
+<% const instructions = it.agentTargets.includes("claude") ? "CLAUDE.md" : it.agentTargets.length > 0 ? "AGENTS.md" : ""; %>
+# Contributing to <%= it.projectName %><%~ "\n" %>
+
+Contribution guidelines covering development setup, branch conventions, PR process, code style, and review expectations.
+
+## Development Setup
+
+### Prerequisites
+
+<%~ include("/partials/prerequisites", it) %>
+- [ADDITIONAL_PREREQUISITES_OR_REMOVE]
+
+### Local Environment
+
+```bash
+# Clone the repository
+git clone [REPO_URL]
+cd <%= it.projectName %><%~ "\n" %>
+
+# Install dependencies
+<%= it.installCommand %>
+
+```
+
+<%~ include("/partials/env-local", it) %>
+
+```bash
+# Start the development server
+<%= it.devCommand %>
+
+```
+
+## Branch Conventions
+
+| Pattern | Use For | Example |
+|---------|---------|---------|
+| `<%= it.defaultBranch %>` | Production-ready code | -- |
+| `<type>/<short-name>` | Work that goes through a pull request | `feat/user-auth` |
+<% if (it.specKit) { %>
+| `NNN-<short-name>` | A feature with a spec | `001-user-auth` |
+<% } %>
+
+- `<type>`: One of the prefixes below
+- `<short-name>`: 2-4 words in kebab-case
+<% if (it.specKit) { %>
+- `NNN`: Sequential feature number (001, 002, etc.), created by `/speckit-specify` or manually
+<% } %>
+
+Start a new branch from `<%= it.defaultBranch %>`.
+
+## Commit Message Format
+
+> **Convention**: This project uses [Conventional Commits](https://www.conventionalcommits.org/).
+> If your team uses a different convention, update the commit type prefixes
+> and format guidance below.
+
+```
+<prefix>(<scope>): <description>
+```
+
+| Prefix | Purpose |
+|--------|---------|
+| `feat` | New feature |
+| `fix` | Bug fix |
+| `docs` | Documentation changes |
+| `style` | Formatting, no logic change |
+| `refactor` | Code restructuring |
+| `test` | Adding or updating tests |
+| `chore` | Tooling, deps, config |
+
+Keep the first line, prefix and scope included, within 100 characters: the commit check refuses a longer one. Use the body for additional context.
+<% if (it.agentTargets.length > 0) { %>
+
+Work that is not finished has no type of its own: `/commit wip` saves as `chore(<scope>): wip ...`.
+<% } %>
+
+## Pull Request Process
+<% if (instructions) { %>
+
+Work by the project's own team lands as commits on `<%= it.defaultBranch %>` by default. Axis 2 under Git Workflow in `<%= instructions %>` lists what takes a pull request instead: a breaking change, for example, or work by someone outside the team.
+<% } %>
+
+1. Create a branch following the conventions above
+2. Make focused, atomic commits with conventional prefixes
+3. Ensure all tests pass locally: `<%= it.testCommand %>`
+4. Check the lint rules, the formatting and the types, and fix what they report: `<%= it.checkCommand %>` and `<%= it.pm.run %> typecheck`
+5. Update documentation if your change affects public APIs or behavior
+6. Open a PR against `<%= it.defaultBranch %>` with a clear title and description
+
+### PR Checklist
+
+- [ ] Tests added or updated for the change
+- [ ] Documentation updated (if applicable)
+- [ ] No console logs, debug statements, or commented-out code
+- [ ] Changelog updated under `[Unreleased]` in `./CHANGELOG.md`
+- [ ] Self-reviewed the diff before requesting review
+
+## Code Style
+
+Biome enforces the code style. Key points:
+
+- Run `<%= it.checkCommand %>` before committing
+- [FORMAT_ON_SAVE_OR_REMOVE] is configured for supported editors
+- No check looks at file names or folders. Follow what is there<%= instructions ? `, and File Naming in \`${instructions}\`` : "" %>.
+
+## Review Expectations
+
+- PRs require **[REVIEW_COUNT]** approving review(s) before merge
+- Reviewers should respond within **[REVIEW_SLA]** business days
+- Address all review comments or explain why they are not applicable
+- Use "Request Changes" for blocking issues, "Comment" for suggestions
+- Squash-merge to `<%= it.defaultBranch %>`; maintain a clean commit history
+
+---
+
+Questions? Open a discussion or reach out to [MAINTAINER_CONTACT].

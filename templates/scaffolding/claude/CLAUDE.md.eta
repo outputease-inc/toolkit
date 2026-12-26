@@ -1,0 +1,332 @@
+<% /* A project of its own, not a member of a workspace that was there before. */ %>
+<% const isRoot = it.scope === "standalone" || it.scope === "monorepo"; %>
+<% /* With an agent besides Claude Code this file is generated, and an edit here would be lost. */ %>
+<% const isGenerated = it.agentTargets.some((target) => target !== "claude"); %>
+<% /* A member of a workspace has no agents scripts, and no toolkit among its packages. */ %>
+<% const generate = it.agentsSource ? `${it.pm.run} agents:generate` : `${it.pm.name === "bun" ? "bunx" : "npx"} @outputease/toolkit@latest agents generate`; %>
+<% /* A model may start neither skill, so the text says what the user types in the agents there are. */ %>
+<% const { firstRun, quickstart } = it; %>
+<% const others = new Intl.ListFormat("en").format(firstRun.asked); %>
+<% const startFirstRun = firstRun.typed ? `The user starts it with ${firstRun.typed}.${others ? ` In ${others}, follow \`${firstRun.file}\` with them.` : ""}` : `Follow \`${firstRun.file}\` with them.`; %>
+<% /* The scope that scripts/install-claude-plugins.sh has: no plugin may write to a generated .claude/settings.json. */ %>
+<% const superpowers = it.agentTargets.includes("claude") ? `\`claude plugin install superpowers@claude-plugins-official --scope ${isGenerated ? "local" : "project"}\`` : "https://github.com/obra/superpowers"; %>
+<% const startSession = quickstart.typed ? `${quickstart.typed}${others ? `, or in ${others} with that skill` : ""}` : "the `quickstart` skill"; %>
+# <%= it.projectName %><%~ "\n" %>
+
+<% if (it.agentsSource) { %>
+Generated from `.agents/instructions/`. Edit it there, then run `<%= generate %>`.
+
+<% } %>
+## Tech Stack
+
+| Technology | Purpose |
+|------------|---------|
+<% if (it.frameworkConfig.framework === "next.js") { %>
+| Next.js | React framework (App Router) |
+| React 19 | UI library |
+| Tailwind CSS | Utility-first CSS |
+<% } else if (it.frameworkConfig.framework === "astro") { %>
+| Astro | Content-focused framework |
+| Tailwind CSS | Utility-first CSS |
+<% } else if (it.frameworkConfig.framework === "capacitor") { %>
+| Capacitor | Cross-platform mobile runtime |
+| React 19 | UI library |
+| Tailwind CSS | Utility-first CSS |
+| Vite | Build tool |
+<% } else if (it.frameworkConfig.framework === "tauri") { %>
+| Tauri | Desktop application framework |
+| React 19 | UI library |
+| Tailwind CSS | Utility-first CSS |
+| Vite | Build tool |
+<% } else if (it.frameworkConfig.framework === "bun-cli") { %>
+| Bun | Runtime and bundler |
+| Commander | CLI framework |
+<% } %>
+<% if (it.backend === "supabase") { %>
+| Supabase | Postgres, auth, storage, and realtime |
+<% } else if (it.backend === "standalone") { %>
+| Neon | Postgres |
+| Better Auth | Authentication |
+<% } %>
+| TypeScript | Language (strict mode) |
+| Biome | Linting and formatting |
+| <%= it.pm.name.charAt(0).toUpperCase() + it.pm.name.slice(1) %> | Package manager |
+
+## Common Commands
+
+```bash
+<% const commands = [
+  [it.installCommand, "Install dependencies"],
+  [it.devCommand, it.scriptNotes.dev],
+  [it.buildCommand, it.scriptNotes.build],
+  [it.lintCommand, "Check the lint rules (Biome)"],
+  [`${it.pm.run} format`, "Write the formatting (Biome)"],
+  [it.checkCommand, "Check the lint rules and the formatting (Biome)"],
+  [`${it.pm.run} typecheck`, "Check the types"],
+  [it.testCommand, "Run the tests"],
+]; %>
+<% if (it.frameworkConfig.framework === "capacitor") { %>
+<% /* A monorepo's root has no such script: it is the app's own. */ %>
+<% const where = it.scope === "monorepo" ? "In apps/web: " : ""; %>
+<% commands.push(
+  [`${it.pm.run} cap:add:android`, `${where}Create the Android project (once, after a build)`],
+  [`${it.pm.run} cap:add:ios`, `${where}Create the iOS project (once, after a build)`],
+  [`${it.pm.run} cap:sync`, `${where}Copy the web build into the native projects`],
+); %>
+<% } %>
+<% if (it.agentsSource) { %>
+<% commands.push(
+  [`${it.pm.run} agents:generate`, "Generate the instructions and the other agent files from .agents/"],
+  [`${it.pm.run} agents:check`, "Check that those files match .agents/"],
+); %>
+<% } %>
+<% const width = Math.max(...commands.map(([command]) => command.length)); %>
+<%~ commands.map(([command, note]) => `${command.padEnd(width)}  # ${note}\n`).join("") %>
+```
+<% if (it.backend) { %>
+<% const manifest = it.scope === "monorepo" ? "apps/web/package.json" : "package.json"; %>
+<% /* init writes .env.example at a project's root, never into a workspace that was there before. */ %>
+<% /* It keeps one that is there, and an MCP config too: say where things go, not what init put there. */ %>
+<% const keys = isRoot ? ` The names of the keys belong in \`.env.example\`, and their values in \`${it.envLocal}\`.` : ""; %>
+
+## Backend
+
+<% if (it.backend === "supabase") { %>
+This project uses Supabase. The scaffold added `@supabase/supabase-js` and `@supabase/ssr` to `<%= manifest %>`.<%= keys %> The Supabase MCP server is `https://mcp.supabase.com/mcp`, where each developer signs in once. The service role key skips row level security, so use it in server code only.
+<% } else { %>
+This project uses Neon for Postgres and Better Auth for authentication. The scaffold added `@neondatabase/serverless` and `better-auth` to `<%= manifest %>`.<%= keys %><%~ "\n" %>
+<% } %>
+
+The scaffold wrote no client code and no schema, and set up no migration tool. When you choose one, write its commands <%= isGenerated ? `in the Common Commands block under \`.agents/instructions/blocks/\`, then run \`${generate}\`: the instructions are generated from there.` : "under Common Commands." %><%~ "\n" %>
+<% } %>
+
+## First-Run Setup
+
+If this is a freshly scaffolded project (the `.outputease-first-run` marker is
+absent) and the user asks to set up, get the project running, configure env or
+MCP, or reports the app will not start: guide them through first-run setup before
+other work. <%= startFirstRun %><%~ "\n" %>
+
+First-run covers what an install command cannot: which env vars to fill and where
+to get each value (the user writes `<%= it.envLocal %>` themselves), MCP server auth and
+trust, and verifying the app boots. Never write `.env.local` for the user; never
+put a real value in the committed `.env.example`; never echo a secret value back.
+For external or irreversible commands (starting a database, linking a host, auth,
+minting tokens), print the exact command for the user to run instead of running
+it yourself. When done, tell the user to start each session from then on with <%= startSession %>.
+
+## Conventions
+
+1. **Biome** for linting and formatting (not ESLint/Prettier)
+2. **TypeScript strict mode**: no `any`, no implicit returns
+3. **Double quotes, semicolons, trailing commas**: enforced by Biome
+<% if (it.frameworkConfig.framework === "next.js") { %>
+4. **App Router**: all routes in `app/` directory
+5. **Server Components by default**: add `"use client"` only when needed
+6. **Tailwind CSS**: utility classes, no custom CSS unless necessary
+<% } else if (it.frameworkConfig.framework === "astro") { %>
+4. **File-based routing**: pages in `src/pages/`
+5. **Static-first**: use SSR only when needed
+<% } else if (it.frameworkConfig.framework === "capacitor") { %>
+4. **Web-first**: build for web, then sync to native
+5. **Native APIs** via `@capacitor/*` plugins
+6. **Tailwind CSS**: utility classes, no custom CSS unless necessary
+<% } else if (it.frameworkConfig.framework === "tauri") { %>
+4. **Web frontend** in `src/`, Rust backend in `src-tauri/`
+5. **IPC** via Tauri command system
+6. **Tailwind CSS**: utility classes, no custom CSS unless necessary
+<% } else if (it.frameworkConfig.framework === "bun-cli") { %>
+4. **Commander** for CLI argument parsing
+5. **Bun APIs** preferred over Node.js equivalents
+<% } %>
+
+## File Naming
+
+- Components: `PascalCase.tsx` (e.g., `Button.tsx`)
+- Utilities: `camelCase.ts` (e.g., `formatDate.ts`)
+- Tests: `*.test.ts` or `*.test.tsx` co-located with source
+- Config: kebab-case (e.g., `next.config.ts`)
+
+## Commit Conventions
+
+This project uses [Conventional Commits](https://www.conventionalcommits.org/).
+
+**Format**: `<type>(<scope>): <description>`
+
+**Types**: `feat`, `fix`, `build`, `chore`, `ci`, `docs`, `style`, `refactor`, `perf`, `test`, `revert`
+
+**Rules**:
+- Header max length: 100 characters
+- Subject case: lowercase (never Start-case, PascalCase, or UPPERCASE)
+- Scope is optional but encouraged
+- Breaking changes: add `!` after type/scope or `BREAKING CHANGE:` in footer
+<% if (isRoot) { %>
+
+## Versioning
+
+Automated versioning via [release-please](https://github.com/googleapis/release-please).
+
+While pre-1.0 (`bump-minor-pre-major` enabled):
+- `fix` / `perf` / `refactor` → PATCH (e.g., 0.0.1 → 0.0.2)
+- `feat` → PATCH (e.g., 0.0.1 → 0.0.2)
+- `BREAKING CHANGE` → MINOR (e.g., 0.0.1 → 0.1.0)
+
+After 1.0: standard semver (`fix`=PATCH, `feat`=MINOR, `BREAKING CHANGE`=MAJOR).
+
+**Process**: Push conventional commits to `main` → release-please creates a Release PR → merge it to cut a release.
+<% if (it.scope === "monorepo") { %>
+
+**Tags**: `<component>/<version>` (e.g., `web/0.1.0`)
+<% } %>
+<% } %>
+
+## Testing
+
+- **Runner**: <%= it.testRunner %><%~ "\n" %>
+- **Files**: `*.test.ts` or `*.test.tsx`, co-located with source
+- **Run all**: `<%= it.testCommand %>`
+- **One file**<%= it.scope === "monorepo" && it.pm.name !== "bun" ? ", in the package's folder" : "" %>: `<%= it.testFileCommand %>`
+<% if (it.pm.name === "bun") { %>
+- **Watch mode**: `bun test --watch`
+<% } %>
+
+## Quality Gates
+
+Run `/dev-check` before each commit. By hand, that is:
+
+1. `<%= it.checkCommand %>`: Biome rules and formatting
+2. `<%= it.pm.run %> typecheck`: TypeScript strict mode
+3. `<%= it.testCommand %>`: every test passes
+
+Before a release or a pull request, also run the build: `<%= it.buildCommand %>`.
+<% /* A member follows the rules of its root, so it states none of its own. */ %>
+<% if (isRoot) { %>
+
+## Session Workflow
+
+| Command | Purpose | When |
+|---------|---------|------|
+| `/quickstart` | Initialize session | Start of every session, also after a crash |
+| `/commit` | The single implementation of "make a commit" | When a unit of work is finished; other rituals route here |
+| `/commit wip` | The same skill: a secret scan of what is staged, then a WIP commit (no push) | Every 15-30 min during dev, when work is mid-flight |
+| `/dev-check` | Typecheck, lint, tests, the `verify` CI guards if defined, and a secret scan | Before committing |
+| `/session-end` | Close session (commit + push) | End of session |
+<% if (it.agentTargets.includes("codex")) { %>
+
+In Codex, type `$` in place of `/`.
+<% } %>
+
+Picking between the two is one question: **is this unit of work finished?** Finished is `/commit`.
+Mid-flight is `/commit wip`, which writes a `chore(<scope>): wip ...` subject.
+
+When something happened outside git, such as an answer that came in or a blocker that is gone, note
+that one fact in `HANDOFF.md`, under Priority Queue or Risks & Blockers, or in its `TODO.md` entry, right
+away: no commit records it.
+
+Git Workflow below says what an agent may do without asking. <%= isGenerated ? `If this project wants something else, change it in the Git Workflow block under \`.agents/instructions/blocks/\`, then run \`${generate}\`: the skills follow what this file says, and it is generated from there.` : "Change it there if this project wants something else: the skills follow what this file says." %><%~ "\n" %>
+
+<%~ include("/partials/git-workflow", it) %>
+<% } %>
+
+## Process Skill Routing
+
+The superpowers plugin is optional (<%= superpowers %>). When it is installed, its process skills are the workflow backbone: match the moment, invoke the skill.
+
+| Moment | Skill |
+|--------|-------|
+| Feature idea | superpowers:brainstorming |
+| Multi-step work, requirements in hand | superpowers:writing-plans |
+| Executing a written plan | superpowers:executing-plans or superpowers:subagent-driven-development |
+| Bug or test failure | superpowers:systematic-debugging (before proposing fixes) |
+| Implementing a feature/bugfix | superpowers:test-driven-development |
+| About to claim done | superpowers:verification-before-completion |
+| Pre-PR review pass | superpowers:requesting-code-review |
+| Review feedback received | superpowers:receiving-code-review |
+| Branch complete | superpowers:finishing-a-development-branch |
+
+Not installed? Follow the same discipline manually: design before building, plan before executing, root-cause before fixing, evidence before "done".<%= it.agentTargets.includes("claude") ? " Plugin home: https://github.com/obra/superpowers." : "" %><%~ "\n" %>
+<% if (it.specKit) { %>
+
+## Spec-Driven Development
+
+This project uses [spec-kit](https://github.com/github/spec-kit) for spec-driven development.
+Multi-session features (weeks of work, many tasks) follow the spec-kit workflow; day-scale work follows the process-skill backbone (see Process Skill Routing).
+
+| Command | Purpose |
+|---------|---------|
+| `/speckit-specify` | Create feature spec from description |
+| `/speckit-clarify` | Resolve spec ambiguities |
+| `/speckit-plan` | Generate implementation plan |
+| `/speckit-tasks` | Break plan into ordered tasks |
+| `/speckit-implement` | Execute tasks with guidance |
+<% /* Which form they have hangs on the one agent that spec-kit is set up for. */ %>
+<% if (it.specKitStart.includes(".")) { %>
+
+Here, spec-kit's own commands <%= it.specKitProgram ? `are for ${it.specKitProgram}, and ` : "" %>have a dot in their names, as in `<%= it.specKitStart %>`. `/speckit-archive` keeps its hyphen.
+<% } %>
+
+Specs live in `specs/NNN-feature-name/` (spec.md, plan.md, tasks.md).
+
+Upgrade spec-kit with `<%= it.pm.name === "bun" ? "bunx" : "npx" %> @outputease/toolkit@latest speckit refresh`.
+
+<!-- SPECKIT START -->
+<!-- The plan of the feature in work. /speckit-plan keeps it up to date. -->
+<!-- SPECKIT END -->
+<% } %>
+
+## NEVER
+
+- Use ESLint or Prettier (use Biome exclusively)
+- Use `any` type without justification (enable `noExplicitAny`)
+- Commit `.env` files (use `.env.example` as template)
+- Skip type checking with `@ts-ignore` (use `@ts-expect-error` with explanation if necessary)
+- Use `var` (use `const` or `let`)
+<% if (it.frameworkConfig.framework === "next.js") { %>
+- Use `"use client"` without a clear need for client-side interactivity
+<% } %>
+
+## ALWAYS
+
+- Use double quotes, semicolons, trailing commas (enforced by Biome)
+- Write TypeScript in strict mode
+- Co-locate tests with source files
+- Validate environment variables (never use `process.env` directly in app code)
+- Run check, typecheck and the tests before committing
+- Check for existing utilities before creating new ones
+<% if (it.agentTargets.includes("claude")) { %>
+- Name files from the project's top folder, or `cd` to an absolute path: Claude Code asks about a relative `cd` followed by a read
+<% } %>
+<% if (it.frameworkConfig.framework === "next.js") { %>
+- Use Server Components by default; add `"use client"` only when needed
+<% } %>
+<% if (it.scope === "monorepo") { %>
+- Use `<%= it.internalRange %>` for internal package dependencies<%= it.pm.name === "npm" ? ": npm does not know `workspace:*`" : "" %><%~ "\n" %>
+<% } %>
+
+## Gotchas
+
+### Empty barrel exports
+An `index.ts` with only comments and no exports fails with "is not a module".
+**Fix**: Always include at least `export {};` in barrel files.
+<% if (it.pm.name === "bun") { %>
+
+### Bun + problematic postinstall scripts
+`bun add` can fail for packages with postinstall scripts in the `.bun` cache.
+**Fix**: Manually add the dep to `package.json`, then run `bun install`.
+<% } %>
+<% if (it.scope === "monorepo") { %>
+
+### Biome nested config conflicts
+Nested `biome.json` files in packages conflict with the root config.
+**Fix**: Use root `biome.json` only. Packages inherit via `"extends": "//"`.
+
+<% if (it.pm.name === "npm") { %>
+### Turborepo and `packageManager`
+Turborepo does not start when the root `package.json` has no `packageManager`. npm itself makes no use of that field.
+**Fix**: Leave the field where it is.
+
+<% } %>
+### release-please 0.0.0 bug
+If `.release-please-manifest.json` starts a package at `0.0.0`, `bump-minor-pre-major` is silently ignored.
+**Fix**: Always start new packages at `0.0.1` in the manifest.
+<% } %>

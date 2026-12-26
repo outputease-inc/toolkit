@@ -1,0 +1,49 @@
+# Search ignore file, read by ripgrep and the tools built on it
+# Paths listed here are skipped by searches. A listed file can still be read directly.
+# https://github.com/BurntSushi/ripgrep/blob/master/GUIDE.md
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+.next/
+dist/
+build/
+out/
+.turbo/
+.cache/
+
+# Test outputs
+coverage/
+.nyc_output/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment files: kept out of search results only. In a Claude Code project the
+# Read deny rules in .claude/settings.json and the protect-sensitive hooks block reads.
+.env
+.env.*
+!.env.example
+
+# Lockfiles (large, low signal)
+bun.lock
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Generated artifacts
+*.tsbuildinfo
+*.d.ts.map

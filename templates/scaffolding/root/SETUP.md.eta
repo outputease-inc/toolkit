@@ -1,0 +1,152 @@
+<%
+const has = (agent) => it.agentTargets.includes(agent);
+const hasAgents = it.agentTargets.length > 0;
+const claudeOnly = hasAgents && it.agentTargets.every((agent) => agent === "claude");
+const toolkit = `${it.pm.name === "bun" ? "bunx" : "npx"} @outputease/toolkit`;
+const list = (items) =>
+  items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+
+/* What each server is for, and whether it asks for a sign-in. The project gets those in it.mcp. */
+const servers = {
+  context7: ["Current documentation of the libraries you use", "No"],
+  playwright: ["A browser that your agent can work: open pages, click, fill in forms", "No"],
+  "astro-docs": ["The current Astro documentation", "No"],
+  supabase: [
+    "Your Supabase projects: the database, the functions, the logs",
+    `Yes, each developer once${has("claude") ? ", with `/mcp` in Claude Code" : ""}`,
+  ],
+};
+
+const steps = [
+  `Install the packages: \`${it.installCommand}\`.${it.hookCommand ? ` Then run \`${it.hookCommand}\` once in each clone: it sets up the commit check, or says why it does not.` : ""} Then commit the lock file: CI installs from it.`,
+];
+if (hasAgents) {
+  const agent = claudeOnly ? "Claude Code" : "your agent";
+  /* An agent without a command for the skill gets the file: it may not start this one by itself. */
+  const { typed, asked, file } = it.firstRun;
+  const follow = `ask it to follow \`${file}\``;
+  const others = typed && asked.length > 0 ? ` In ${list(asked)}, ${follow}.` : "";
+  const trust = has("codex")
+    ? " Codex asks you to trust this project and each of its hooks. Until you do, its guards do not run."
+    : "";
+  steps.push(
+    `Start ${agent} in this folder and ${typed ? `run ${typed}` : follow}.${others} The skill helps you fill in \`${it.envLocal}\` and sign in to the MCP servers, and checks that the project starts.${trust}`,
+  );
+}
+
+/* What the script installs as it is, and what it only lists. */
+const { active, offered } = it.claudePlugins;
+const plugins = list(active.map((name) => `\`${name}\``));
+if (has("claude") && active.length > 0) {
+  steps.push(
+    `Run \`bash scripts/install-claude-plugins.sh\`. It installs the ${active.length === 1 ? `${plugins} plugin` : `plugins ${plugins}`} for Claude Code, for this project only.`,
+  );
+}
+const noted = claudeOnly
+  ? "`.claude/settings.json`, which you commit for your team"
+  : "`.claude/settings.local.json`, for you in this clone: `.claude/settings.json` is generated here";
+steps.push(
+  "Fill in the blanks, the words in capitals between square brackets, in `README.md`, `CONTRIBUTING.md`, `SECURITY.md` and `CHANGELOG.md`. No command needs them, so fill them in as you learn the answers.",
+  "On GitHub, the release job may need a setting. Under Settings, Actions, General, turn on `Allow GitHub Actions to create and approve pull requests`: the job opens a pull request for each release.",
+);
+%>
+# Setup
+
+What is left to do by hand, now that the toolkit has made <%= it.projectName %>.
+
+## Checklist
+
+<%~ steps.map((step, i) => `${i + 1}. ${step}\n`).join("") %>
+
+## Node.js
+
+Keep Node.js <%= it.nodeVersion %> or later on your PATH<%= it.pm.name === "bun" ? ", in this Bun project too" : "" %>: <%= has("claude") || has("codex") ? "the safety hooks of your agents and the commit check run" : "the commit check runs" %> on it.
+<% if (has("claude")) { %>
+
+A guard for secret files that cannot start makes Claude Code refuse the call, and the message has `blocking because onFailure is "block"` in it. That happens when Node.js is missing, or a file in `.claude/hooks/` is missing or broken, and it can stop every read, edit and shell command. Your agent cannot repair it then, so do it in a terminal of your own:
+
+1. Run `node --version`. If that fails, install Node.js and open a new terminal.
+2. Start Claude Code from that terminal, so that it finds the same Node.js.
+3. If calls are still refused, run `git restore .claude/hooks` to bring the files back.
+
+It takes Claude Code <%= it.hookRequirements.claudeCodeBlocks %> or later to refuse a call that way. An older one lets it pass, and before <%= it.hookRequirements.claudeCode %> the guards do not run at all. To update it, run `claude update`.
+<% } %>
+<% if (has("codex")) { %>
+
+In Codex, a guard that cannot start lets the call pass: without Node.js, its guards are off.
+<% } %>
+<% if (has("claude") || has("codex")) { %>
+
+## Where to start your agent
+<% if (has("claude")) { %>
+
+Start Claude Code in this folder, not in one below it. It reads the hooks and the permissions in `.claude/settings.json` only in the folder that it starts in. In one below, no guard runs, and no rule asks before a push.
+<% } %>
+<% if (has("codex")) { %>
+
+Codex looks for its guards from the top folder of the git repository. They run only while that is this folder.
+
+Once you trust this project, Codex asks you before a push or a pull request. `.codex/config.toml` has `approvals_reviewer = "user"` for that: without it, an AI model can answer in your place.
+<% } %>
+<% } %>
+<% if (hasAgents) { %>
+
+## MCP servers
+
+These give your agents tools of their own. The toolkit puts them in <%= list(it.mcp.files.map((file) => `\`${file}\``)) %><%= claudeOnly ? ". If you had such a file before and it was kept, add the servers you want to it by hand" : `, generated from \`.agents/mcp/servers.json\`. To add a server, add it there and run \`${it.pm.run} agents:generate\`` %>.
+
+| Server | What it is for | Sign-in |
+|--------|----------------|---------|
+<% it.mcp.servers.forEach((name) => { %>
+| `<%= name %>` | <%= servers[name][0] %> | <%= servers[name][1] %> |
+<% }) %>
+<% if (has("claude") || has("codex")) { %>
+
+<%= [has("claude") ? "Claude Code asks you to approve them the first time." : "", has("codex") ? "Codex loads them only in a repository that you trust: start it here once and approve the repository." : ""].filter(Boolean).join(" ") %><%~ "\n" %>
+<% } %>
+<% } %>
+<% if (has("claude")) { %>
+
+## Plugins for Claude Code
+
+<% if (active.length > 0) { %>
+`scripts/install-claude-plugins.sh` installs <%= plugins %> for this project only, never for the whole machine. Claude Code notes what it installs in <%= noted %>.<%= offered.length > 0 ? " The script lists more plugins, each behind a `#`. Take the `#` away to install one." : "" %><%~ "\n" %>
+<% } else { %>
+`scripts/install-claude-plugins.sh` lists optional plugins, each behind a `#`. It installs none as it is. Take the `#` away from the ones you want and run `bash scripts/install-claude-plugins.sh`. They are then installed for this project only, never for the whole machine, and Claude Code notes them in <%= noted %>.
+<% } %>
+
+On Windows without Git Bash or WSL, open the script and paste the `claude ...` lines that you want into a terminal in this folder.
+
+The superpowers plugin is optional. It gives your agent set ways to work out an idea, plan, debug and review. The toolkit ships no hookify rules. With the hookify plugin you write your own.
+
+To see what is installed, type `/plugin` in Claude Code.
+<% } %>
+<% if (hasAgents || it.specKit) { %>
+
+## Spec-kit<%~ it.specKit ? "\n" : " (optional)\n" %>
+
+[Spec-kit](https://github.com/github/spec-kit) adds commands for features that take more than one session: a written spec, then a plan, then tasks. It needs Git, Python 3.11 or later, and [uv](https://docs.astral.sh/uv/).
+
+<% if (it.specKit) { %>
+- `<%= toolkit %> speckit init` sets it up, if that did not work when the project was made.
+- `<%= toolkit %> speckit verify` checks the changes that the toolkit makes to it.
+- `<%= toolkit %>@latest speckit refresh` moves it to the newest release that the toolkit has tested.
+
+Start by writing down the project's principles, with its `constitution` command<%= has("claude") ? " (`/speckit-constitution` in Claude Code)" : has("codex") ? " (`$speckit-constitution` in Codex)" : "" %>.
+<% } else { %>
+This project was made without it. To add it, run `<%= toolkit %> speckit init`.
+<% } %>
+<% } %>
+
+## Line endings
+
+`.gitattributes` keeps every text file on LF line endings. If you added the toolkit to a repository that has CRLF files, change them once:
+
+```bash
+git add --renormalize .
+git commit -m "chore: normalize line endings"
+```
+
+---
+
+*Generated by [@outputease/toolkit](https://www.npmjs.com/package/@outputease/toolkit).*
