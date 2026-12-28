@@ -1,0 +1,36 @@
+<%
+/*
+ * TODO.md, written only when the project has none, and the user's own file after that. Input:
+ *   it.specKit  whether the project uses spec-kit
+ *
+ * The rituals (/capture, /develop-idea, /quickstart and /session-end) find ideas by the Ideas
+ * Backlog heading and the four stages, and /capture adds one just above the last rule, over the
+ * Last Updated line. Change one of those only together with the skills.
+ */
+%>
+# TODO: ideas for later
+
+Ideas worth keeping until there is time to build them. What is being built now is in `HANDOFF.md`.
+
+Each idea is a heading under Ideas Backlog that starts with its stage:
+
+- `[Raw]`: written down, not worked out yet. `/capture` adds an idea at this stage.
+- `[Developing]`: being worked out with `/develop-idea`.
+<% if (it.specKit) { %>
+- `[Ready: Direct]`: agreed, and small enough to build without a spec.
+- `[Ready: Spec]`: agreed, and big enough to need a spec first. Start one with `/speckit-specify`.
+<% } else { %>
+- `[Ready: Direct]`: agreed, and ready to build.
+<% } %>
+
+`/quickstart` offers the ideas that are closest to ready. `/session-end` asks whether to remove the ones you finished.
+
+---
+
+## Ideas Backlog
+
+<!-- An idea is a level 3 heading with its stage and a short title, such as "### `[Raw]` Dark mode", with a few lines about it below. -->
+
+---
+
+**Last Updated**: not yet

@@ -1,0 +1,119 @@
+# <%= it.projectName %><%~ "\n" %>
+
+[PROJECT_DESCRIPTION]
+
+## Quick Start
+
+### Prerequisites
+
+<%~ include("/partials/prerequisites", it) %>
+- [ADDITIONAL_PREREQUISITES_OR_REMOVE]
+
+### Installation
+
+```bash
+# Clone the repository
+git clone [REPO_URL]
+cd <%= it.projectName %><%~ "\n" %>
+
+# Install dependencies
+<%= it.installCommand %>
+
+```
+
+<%~ include("/partials/env-local", it) %>
+
+```bash
+# Start development
+<%= it.devCommand %>
+
+```
+
+### Development Commands
+
+| Command | Purpose |
+|---------|---------|
+| `<%= it.devCommand %>` | <%= it.scriptNotes.dev %> |
+| `<%= it.buildCommand %>` | <%= it.scriptNotes.build %> |
+| `<%= it.testCommand %>` | Run the tests |
+| `<%= it.lintCommand %>` | Check lint rules |
+| `<%= it.pm.run %> format` | Write formatting |
+| `<%= it.checkCommand %>` | Check lint rules and formatting |
+| `<%= it.pm.run %> typecheck` | Check types |
+<% if (it.frameworkConfig.framework === "capacitor") { %>
+<% /* A monorepo's root has no such script: it is the app's own. */ %>
+<% const where = it.scope === "monorepo" ? "In apps/web: " : ""; %>
+| `<%= it.pm.run %> build && <%= it.pm.run %> cap:add:android` | <%= where %>Create the Android project (once) |
+| `<%= it.pm.run %> build && <%= it.pm.run %> cap:add:ios` | <%= where %>Create the iOS project (once) |
+| `<%= it.pm.run %> build && <%= it.pm.run %> cap:sync` | <%= where %>Copy the web build into the native projects |
+<% } %>
+
+## Features
+
+- [FEATURE_1]
+- [FEATURE_2]
+- [FEATURE_3]
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|------------|
+| Framework | <%= it.framework %> |
+| Language | <%= it.language %> |
+<% if (["next.js", "astro", "capacitor", "tauri"].includes(it.frameworkConfig.framework)) { %>
+| Styling | Tailwind CSS |
+<% } %>
+<% if (it.backend === "supabase") { %>
+| Database | Supabase |
+| Auth | Supabase Auth |
+<% } else if (it.backend === "standalone") { %>
+| Database | Neon |
+| Auth | Better Auth |
+<% } %>
+| Hosting | [HOSTING_PROVIDER] |
+
+## Project Structure
+
+```
+<%= it.projectName %>/
+├── [SOURCE_DIR]/          # Application source code
+│   ├── [COMPONENTS_DIR]/  # UI components
+│   ├── [PAGES_DIR]/       # Page/route definitions
+│   ├── [LIB_DIR]/         # Shared utilities and helpers
+│   └── [STYLES_DIR]/      # Global styles and tokens
+├── [PUBLIC_DIR]/           # Static assets
+<% if (it.agentTargets.includes("claude")) { %>
+├── [TEST_DIR]/             # Test files
+└── .claude/                # Claude Code configuration
+<% } else { %>
+└── [TEST_DIR]/             # Test files
+<% } %>
+```
+<% if (it.scope === "monorepo" && it.pm.name === "npm") { %>
+
+The packages in this repository depend on each other with the version `*`, since npm does not know `workspace:*`. Keep the `packageManager` field in the root `package.json`: npm makes no use of it, but Turborepo does not start without it.
+<% } %>
+
+## Documentation
+
+See `./INDEX.md` for a list of this project's documents and what each one is for.
+
+## Contributing
+
+See `./CONTRIBUTING.md` for development setup, branch conventions, commit format, and PR process.
+
+## Security
+
+To report a vulnerability, see `./SECURITY.md`. Do not open public issues for security concerns.
+
+## License
+
+<% if (it.licenseFile) { %>
+See `./<%= it.licenseFile %>`.
+<% } else { %>
+No license has been chosen yet, so nobody else may reuse this code. To choose one, add a `LICENSE` file and name the license here. https://choosealicense.com/ helps you pick.
+<% } %>
+
+## Changelog
+
+See `./CHANGELOG.md` for version history and release notes.

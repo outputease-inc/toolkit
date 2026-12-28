@@ -1,0 +1,17 @@
+<% if (!it.plainSample) { %>
+<% if (it.testRunner === "Vitest") { %>
+import { renderToStaticMarkup } from "react-dom/server";
+import { expect, test } from "vitest";
+<% } else { %>
+import { expect, test } from "bun:test";
+import { renderToStaticMarkup } from "react-dom/server";
+<% } %>
+import ErrorBoundary from "@/app/error";
+
+// A sample, so that the test script has a component to test. Replace it with real tests.
+// It cannot render an async component. Test an async page in a browser, and its parts like this.
+test("the error page offers another try", () => {
+  const page = <ErrorBoundary error={new Error("sample")} reset={() => {}} />;
+  expect(renderToStaticMarkup(page)).toContain("Try again");
+});
+<% } %>
