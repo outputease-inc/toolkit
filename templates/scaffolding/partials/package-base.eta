@@ -1,0 +1,21 @@
+"name": "<%= it.appName || it.projectName %>",
+"version": "0.0.1",
+"private": true,
+"type": "module"<% if (it.frameworkConfig.framework === "library") { %>,
+<% if (it.scope === "workspace-package") { %>
+"exports": {
+  ".": {
+    "types": "./src/index.ts",
+    "default": "./src/index.ts"
+  }
+}
+<% } else { %>
+"exports": {
+  ".": {
+    "types": "./dist/index.d.ts",
+    "default": "./dist/index.js"
+  }
+},
+"files": ["dist"]
+<% } %>
+<% } %>

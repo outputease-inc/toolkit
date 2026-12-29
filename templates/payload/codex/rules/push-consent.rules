@@ -1,0 +1,29 @@
+# Push and pull-request consent, matching the Claude Code ask rules. Loads only after the repo's
+# .codex layer is trusted. Codex compares a rule with the start of a command, and only in a line of
+# plain words, so the shell guard in .codex/hooks/ refuses a push that is written in another way.
+
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "prompt",
+    justification = "Pushing leaves the machine. Confirm the user asked for this push.",
+    match = [
+        "git push",
+        "git push origin HEAD:refs/heads/feature",
+    ],
+    not_match = [
+        "git pull",
+        "git status",
+    ],
+)
+
+prefix_rule(
+    pattern = ["gh", "pr", "create"],
+    decision = "prompt",
+    justification = "Opening a pull request publishes the branch. Confirm the user asked for it.",
+    match = [
+        "gh pr create --fill",
+    ],
+    not_match = [
+        "gh pr view 1",
+    ],
+)
