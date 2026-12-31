@@ -1,0 +1,76 @@
+<%
+const claude = it.agentTargets.includes("claude");
+const agentsMd = it.agentTargets.some((id) => id !== "claude");
+%>
+# Documentation Index
+
+Central navigation file linking all project documentation for <%= it.projectName %>. Start here to find the document you need.
+
+## Root Files
+
+| File | Role | Description |
+|------|------|-------------|
+<% if (claude) { %>
+| `./CLAUDE.md` | Project Context | AI development guidance and project configuration |
+<% } %>
+<% if (agentsMd) { %>
+| `./AGENTS.md` | Project Context | Rules and conventions for your coding agents |
+<% } %>
+| `./HANDOFF.md` | Session Continuity | Session progress tracking and priority queue |
+| `./TODO.md` | Ideas Backlog | Feature ideas pipeline with promotion workflow |
+| `./README.md` | Project Overview | Quick-start instructions and feature summary |
+| `./CHANGELOG.md` | Version History | Semantic Versioning release notes |
+| `./CONTRIBUTING.md` | Contribution Guide | Dev setup, branch conventions, PR process |
+| `./SECURITY.md` | Security Policy | Vulnerability reporting and security practices |
+| `./SETUP.md` | Setup Checklist | What to finish by hand after the toolkit ran |
+| `./INDEX.md` | Documentation Index | Central navigation (this file) |
+
+## Configuration Files
+
+| File | Role | Description |
+|------|------|-------------|
+<% if (claude) { %>
+| `.mcp.json` | MCP Servers | Model Context Protocol server configuration |
+| `.claude/settings.json` | Hook Wiring | PreToolUse/PostToolUse hook configuration |
+<% } %>
+| `.gitattributes` | Line Endings | Enforces LF normalization for cross-platform compatibility |
+| `.editorconfig` | Editor Config | Consistent formatting across editors and platforms |
+<% if (claude) { %>
+| `.claude/docs/AGENTS-INDEX.md` | Agent Guide | Agent workflow integration and triggering matrix |
+<% } %>
+
+<% if (it.specKit) { %>
+## Spec-Kit Artifacts
+
+Feature specifications are managed by `/speckit-*` commands.
+
+| Path | Purpose |
+|------|---------|
+| `.specify/memory/constitution.md` | Project principles and constraints |
+| `specs/` | Feature specifications created via `/speckit-specify` |
+| `specs/[FEATURE]/spec.md` | Feature specification document |
+| `specs/[FEATURE]/plan.md` | Technical implementation plan |
+| `specs/[FEATURE]/tasks.md` | Actionable task breakdown |
+| `specs/[FEATURE]/checklists/` | Quality and review checklists |
+
+<% } %>
+## How to Use This Index
+
+Quick reference for finding the right document based on your current task.
+
+| Starting Point | Read First | Then |
+|----------------|------------|------|
+| Just ran the toolkit? | `./SETUP.md` | `./<%= claude ? "CLAUDE.md" : agentsMd ? "AGENTS.md" : "README.md" %>` |
+| New to the project? | `./README.md` | `./HANDOFF.md` |
+| Contributing code? | `./CONTRIBUTING.md` | `./CHANGELOG.md` |
+<% if (it.specKit) { %>
+| Working on a feature? | `specs/[FEATURE]/spec.md` | `specs/[FEATURE]/plan.md` |
+<% } %>
+
+<% if (claude) { %>
+### Claude Code Users
+
+If you are working with Claude Code, start with `./CLAUDE.md` for project context and run `/quickstart` to initialize your session. Use `./HANDOFF.md` to review current priorities and session history.
+
+<% } %>
+<!-- TODO: Add new documentation files to the appropriate table as the project grows. -->
