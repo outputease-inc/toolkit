@@ -1,0 +1,1 @@
+The newest version of a Capacitor plugin may need a later `@capacitor/core` than the one in the app's `package.json`. With core 8, add an official plugin as `@capacitor/camera@latest-8`. For any other plugin, look first at its `peerDependencies`: they name the core it accepts.

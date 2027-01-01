@@ -1,0 +1,17 @@
+"use client";
+
+export default function ErrorBoundary({
+  retry,
+}: {
+  error: Error & { digest?: string };
+  retry: () => void;
+}) {
+  return (
+    <main>
+      <h2>Something went wrong</h2>
+      <button type="button" onClick={() => retry()}>
+        Try again
+      </button>
+    </main>
+  );
+}

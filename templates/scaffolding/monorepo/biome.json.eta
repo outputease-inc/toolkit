@@ -1,0 +1,132 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "complexity": {
+        "noExcessiveCognitiveComplexity": "warn"
+      },
+      "correctness": {
+        "useExhaustiveDependencies": "warn",
+        "noUnusedImports": "error",
+        "noUnusedVariables": "warn"
+      },
+      "style": {
+        "useConst": "error",
+        "noNonNullAssertion": "warn",
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "patterns": [
+              {
+                "group": [
+                  "<%= it.memberScope %>/*/src",
+                  "<%= it.memberScope %>/*/src/**",
+                  "**/packages/*/src",
+                  "**/packages/*/src/**"
+                ],
+                "message": "Import from the package, or from a sub-path it exports, not from its src/ folder."
+              }
+            ]
+          }
+        }
+      },
+      "suspicious": {
+        "noConsole": "warn",
+        "noExplicitAny": "warn"
+      }
+    }
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100,
+    "lineEnding": "lf"
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double",
+      "semicolons": "always",
+      "trailingCommas": "all",
+      "arrowParentheses": "always"
+    }
+  },
+  "css": {
+    "parser": {
+      "cssModules": true,
+      "tailwindDirectives": true
+    },
+    "linter": {
+      "enabled": true
+    },
+    "formatter": {
+      "enabled": true
+    }
+  },
+  "json": {
+    "formatter": {
+      "trailingCommas": "none"
+    }
+  },
+<% /*
+  Biome does not read the markup of an .astro file, so what only the markup uses looks unused to it. The
+  entry is there in every monorepo, for an Astro app that is added later.
+*/ %>
+  "overrides": [
+    {
+      "includes": ["**/*.astro"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnusedImports": "off",
+            "noUnusedVariables": "off"
+          },
+          "style": {
+            "useImportType": "off"
+          }
+        }
+      }
+<% if (it.frameworkConfig.framework === "bun-cli") { %>
+    },
+    {
+      "includes": ["apps/web/**"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noConsole": "off"
+          }
+        }
+      }
+<% } %>
+    }
+  ],
+  "files": {
+    "includes": [
+      "**",
+      "!**/node_modules",
+      "!**/dist",
+      "!**/.next",
+      "!**/.astro",
+      "!**/.turbo",
+      "!**/build",
+      "!**/coverage",
+<% /*
+  The native projects that `cap add` makes in a mobile app, also in one that is added later. Capacitor copies
+  the web build into them. No `**` here, as for the folders below.
+*/ %>
+      "!{apps,packages}/*/{android,ios}",
+<%~ include("/partials/biome-agent-files", it) %>
+      "!**/*.gen.ts",
+      "!**/*.generated.ts"
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+<% if (it.testRunner === "Vitest" && !it.vitestConfig) { %>
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  // Vitest does not read the paths in tsconfig.json by itself, and `@/` is one of them.
+  resolve: { tsconfigPaths: true },
+});
+<% } %>
